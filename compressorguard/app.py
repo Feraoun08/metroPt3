@@ -122,7 +122,8 @@ def on_stop():
 def advance() -> None:
     """Pull the next 5-minute window from the source and push it through the model."""
     stream = ss.stream
-    severity = ss.severity / 100 if ss.fault == "Leak-like degradation" else 0.0
+    leak_on = ss.get("fault") == "Leak-like degradation"
+    severity = ss.get("severity", 70) / 100 if leak_on else 0.0
     raw = stream.next_window(severity)
     if raw is None:
         ss.status = "finished"
